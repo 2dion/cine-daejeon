@@ -847,7 +847,7 @@ export default function CinemaLog() {
   return (
     <>
       <header>
-        <div className="logo">대전 시네마 로그</div>
+        <div className="logo">시네 대전</div>
         <nav>
           <a href="#" className={activeTab === 'schedule' ? 'active' : ''} onClick={(e) => { e.preventDefault(); setActiveTab('schedule'); }}>오늘의 영화</a>
           <a href="#" className={activeTab === 'map' ? 'active' : ''} onClick={(e) => { e.preventDefault(); setActiveTab('map'); }}>지도</a>
