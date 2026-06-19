@@ -1,0 +1,26 @@
+# Virtual Environments
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Environment Variables
+.env
+
+# MacOS
+.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+
+# Local data (if you don't want to track csv)
+# seed_theaters.csv
+# seed_theaters_completed.csv
+
+# Archive
+archive/
+
+# Posters (Local Test Data)
+static/posters/*
+!static/posters/.gitkeep
