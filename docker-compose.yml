@@ -19,6 +19,8 @@ services:
     restart: always
     ports:
       - "8000:8000"
+    volumes:
+      - poster_data:/app/static/posters
     environment:
       - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
       - VERCEL_DEPLOY_HOOK_URL=${VERCEL_DEPLOY_HOOK_URL}
@@ -43,3 +45,4 @@ services:
 
 volumes:
   postgres_data:
+  poster_data:
