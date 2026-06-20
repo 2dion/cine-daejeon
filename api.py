@@ -18,7 +18,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 # [보안 권고] 실제 Vercel 배포 도메인이 확정되면 ["https://cinema.vercel.app"] 등으로 제한하는 것이 안전합니다.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # For development and public API
+    allow_origin_regex=r"https://cine-daejeon.*\.vercel\.app", # 프로덕션 및 Vercel Preview 도메인 모두 허용
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -29,9 +29,12 @@ from fastapi import Request
 @app.middleware("http")
 async def add_cache_control_header(request: Request, call_next):
     response = await call_next(request)
-    # Vercel CDN 캐싱을 위해 GET API 요청에 대해 Cache-Control 헤더 추가 (24시간 유지, 백그라운드 갱신)
-    if request.method == "GET" and request.url.path.startswith("/api/"):
-        response.headers["Cache-Control"] = "public, s-maxage=86400, stale-while-revalidate=86400"
+    if request.method == "GET":
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "public, s-maxage=86400, stale-while-revalidate=86400"
+        elif request.url.path.startswith("/static/"):
+            # 이미지 파일은 한 번 생성되면 절대 안 바뀌므로 1년(31536000초) 완전 캐싱 (서버 부하 99% 감소)
+            response.headers["Cache-Control"] = "public, max-age=31536000, s-maxage=31536000, immutable"
     return response
 
 db_pool = None

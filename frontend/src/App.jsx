@@ -352,7 +352,7 @@ const ScheduleView = ({ movies, filterDistrict, setFilterDistrict, baseTime, onO
                   src={m.poster} 
                   alt={m.title} 
                   fetchPriority={idx < 2 ? 'high' : 'auto'} 
-                  loading={idx < 4 ? 'eager' : 'lazy'} 
+                  loading="lazy" 
                 />
               ) : (
                 <div className="poster-placeholder">
