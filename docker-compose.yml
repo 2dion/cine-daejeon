@@ -9,8 +9,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    # Apple Silicon(M1/M2/M3) 최적화를 위한 플랫폼 명시
-    platform: linux/arm64
 
   api:
     build: .
