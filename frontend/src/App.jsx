@@ -7,7 +7,7 @@ import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import DOMPurify from 'dompurify';
 import './App.css';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL !== undefined ? import.meta.env.VITE_API_URL : (import.meta.env.DEV ? 'http://localhost:8000' : '');
+const API_BASE_URL = import.meta.env.VITE_API_URL !== undefined ? import.meta.env.VITE_API_URL : (import.meta.env.DEV ? 'http://localhost:8000' : 'https://api.2dion.com');
 const DEFAULT_MAP_CENTER = [36.3504, 127.3848];
 
 let DefaultIcon = L.icon({

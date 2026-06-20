@@ -31,7 +31,9 @@ async def add_cache_control_header(request: Request, call_next):
     response = await call_next(request)
     if request.method == "GET":
         if request.url.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "public, s-maxage=86400, stale-while-revalidate=86400"
+            # 크롤링은 하루 한 번 일어나지만, 즉각적인 업데이트 반영을 위해 10분(600초)만 캐싱합니다.
+            # 이렇게 하면 트래픽이 폭주해도 서버 부하는 10분에 1번만 발생하며, 크롤링 직후 최대 10분 이내에 새 데이터가 모든 사용자에게 동기화됩니다.
+            response.headers["Cache-Control"] = "public, max-age=600, s-maxage=600, stale-while-revalidate=60"
         elif request.url.path.startswith("/static/"):
             # 이미지 파일은 한 번 생성되면 절대 안 바뀌므로 1년(31536000초) 완전 캐싱 (서버 부하 99% 감소)
             response.headers["Cache-Control"] = "public, max-age=31536000, s-maxage=31536000, immutable"
@@ -178,7 +180,7 @@ def get_all_movies():
             movie = {
                 "id": row['id'],
                 "title": row['title'],
-                "poster": row['poster'],
+                "poster": f"https://api.2dion.com{row['poster']}" if row['poster'] and row['poster'].startswith('/') else row['poster'],
                 "duration": f"{row['runtime']}분" if row['runtime'] else "정보 없음",
                 "rating": row['rating'] or "ALL",
                 "genres": [g.strip() for g in row['genre'].split(",")] if row['genre'] else [],
