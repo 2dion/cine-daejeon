@@ -348,12 +348,23 @@ const ScheduleView = ({ movies, filterDistrict, setFilterDistrict, baseTime, onO
           <div key={idx} className="movie-card" style={{ animationDelay: `${idx * 0.05}s` }}>
             <div className="poster-wrapper" onClick={() => onOpenModal(m)}>
               {m.poster ? (
-                <img 
-                  src={m.poster} 
-                  alt={m.title} 
-                  fetchPriority={idx < 2 ? 'high' : 'auto'} 
-                  loading="lazy" 
-                />
+                <>
+                  <img 
+                    src={m.poster} 
+                    alt={m.title} 
+                    fetchPriority={idx < 2 ? 'high' : 'auto'} 
+                    loading="lazy" 
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                      if (e.target.nextElementSibling) {
+                        e.target.nextElementSibling.style.display = 'flex';
+                      }
+                    }}
+                  />
+                  <div className="poster-placeholder" style={{ display: 'none' }}>
+                    <span>{m.title}</span>
+                  </div>
+                </>
               ) : (
                 <div className="poster-placeholder">
                   <span>{m.title}</span>
@@ -601,13 +612,24 @@ const MoviesView = ({ movies, onOpenModal, movieFilter, setMovieFilter }) => {
         {filteredMovies.length > 0 ? filteredMovies.map((m, idx) => (
           <div key={idx} className="movie-poster-item" style={{ animationDelay: `${idx * 0.05}s` }} onClick={() => onOpenModal(m)}>
             {m.poster ? (
-              <img 
-                src={m.poster} 
-                alt={m.title} 
-                className="movie-grid-poster" 
-                fetchPriority={idx < 4 ? 'high' : 'auto'} 
-                loading={idx < 8 ? 'eager' : 'lazy'} 
-              />
+              <>
+                <img 
+                  src={m.poster} 
+                  alt={m.title} 
+                  className="movie-grid-poster" 
+                  fetchPriority={idx < 4 ? 'high' : 'auto'} 
+                  loading={idx < 8 ? 'eager' : 'lazy'} 
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                    if (e.target.nextElementSibling) {
+                      e.target.nextElementSibling.style.display = 'flex';
+                    }
+                  }}
+                />
+                <div className="poster-placeholder movie-grid-poster" style={{ display: 'none' }}>
+                  <span>{m.title}</span>
+                </div>
+              </>
             ) : (
               <div className="poster-placeholder movie-grid-poster">
                 <span>{m.title}</span>
@@ -650,6 +672,7 @@ const renderTrailer = (url) => {
         height="100%" 
         src={url.replace("watch?v=", "embed/")} 
         frameBorder="0" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; compute-pressure"
         allowFullScreen>
       </iframe>
     );
