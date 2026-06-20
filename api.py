@@ -25,6 +25,28 @@ app.add_middleware(
 )
 
 from fastapi import Request
+from fastapi.responses import JSONResponse
+import re
+
+@app.middleware("http")
+async def verify_origin(request: Request, call_next):
+    # API 엔드포인트에 대해서만 검사 (이미지나 기타 경로는 예외)
+    if request.url.path.startswith("/api/"):
+        origin = request.headers.get("origin", "")
+        referer = request.headers.get("referer", "")
+        
+        # 허용할 도메인 패턴 (Vercel 메인 및 프리뷰, 로컬 환경)
+        allowed_pattern = r"(https://cine-daejeon.*\.vercel\.app)|(http://localhost:\d+)|(http://127\.0\.0\.1:\d+)"
+        
+        is_allowed = re.search(allowed_pattern, origin) or re.search(allowed_pattern, referer)
+        
+        if not is_allowed:
+            return JSONResponse(
+                status_code=403,
+                content={"error": "Forbidden", "message": "API에 직접 접근할 수 없습니다. 공식 웹사이트를 이용해 주세요."}
+            )
+            
+    return await call_next(request)
 
 @app.middleware("http")
 async def add_cache_control_header(request: Request, call_next):
@@ -223,7 +245,8 @@ def get_theater_schedules(theater_id: int, date: str = Query(None)):
         date = datetime.datetime.now().strftime("%Y%m%d")
         
     try:
-        base_date = datetime.datetime.strptime(date, "%Y%m%d")
+        kst = datetime.timezone(datetime.timedelta(hours=9))
+        base_date = datetime.datetime.strptime(date, "%Y%m%d").replace(tzinfo=kst)
         start_date = base_date + datetime.timedelta(hours=6)
         end_date = start_date + datetime.timedelta(days=1)
     except ValueError:
@@ -260,7 +283,8 @@ def get_movie_schedules(movie_id: str, date: str = Query(None)):
         date = datetime.datetime.now().strftime("%Y%m%d")
         
     try:
-        base_date = datetime.datetime.strptime(date, "%Y%m%d")
+        kst = datetime.timezone(datetime.timedelta(hours=9))
+        base_date = datetime.datetime.strptime(date, "%Y%m%d").replace(tzinfo=kst)
         start_date = base_date + datetime.timedelta(hours=6)
         end_date = start_date + datetime.timedelta(days=1)
     except ValueError:
@@ -272,15 +296,15 @@ def get_movie_schedules(movie_id: str, date: str = Query(None)):
         
         cur.execute("""
             SELECT 
-                to_char(s.start_at, 'HH24:MI') as time,
+                to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'HH24:MI') as time,
                 array_to_string(s.format_tags, ', ') as format,
                 t.name as theater,
                 t.id as theater_id,
                 t.district as theater_district,
-                REPLACE(REPLACE(t.booking_url, '{date}', to_char(s.start_at, 'YYYYMMDD')), '{date_dash}', to_char(s.start_at, 'YYYY-MM-DD')) as booking_url,
+                REPLACE(REPLACE(t.booking_url, '{date}', to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYYMMDD')), '{date_dash}', to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD')) as booking_url,
                 s.format_tags,
                 s.is_dubbed,
-                to_char(s.start_at, 'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') as timestamp
+                to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD"T"HH24:MI:SS"+09:00"') as timestamp
             FROM schedules s
             JOIN theaters t ON s.theater_id = t.id
             WHERE s.movie_id = %s
