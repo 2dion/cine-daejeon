@@ -743,7 +743,7 @@ const NoticeModal = ({ onClose }) => {
           <div className="notice-inner">
             <section className="notice-section">
               <h3>1. 상표권 및 저작권 안내</h3>
-              <p className="notice-desc">대전 시네마 로그는 사용자에게 편리한 영화 상영 정보를 제공하기 위한 목적의 정보 안내 서비스입니다.</p>
+              <p className="notice-desc">시네 대전은 사용자에게 편리한 영화 상영 정보를 제공하기 위한 목적의 정보 안내 서비스입니다.</p>
               <ul className="notice-list">
                 <li><strong>브랜드 상표권:</strong> 서비스 내에 표기된 IMAX, Dolby Cinema, ScreenX 등 특수 상영관 명칭 및 영화관 브랜드명은 각 해당 브랜드사의 등록 상표입니다. 본 서비스는 사용자에게 상영 방식과 장소를 안내하기 위한 '정보 전달' 목적으로만 해당 명칭을 사용하고 있습니다.</li>
                 <li><strong>영화 정보 제공:</strong> 본 서비스에서 제공되는 영화 상세 정보(포스터, 줄거리, 예고편, 출연진 등) 및 상영 시간표는 영화진흥위원회(KOBIS), 한국영상자료원(KMDB), 그리고 TMDB 등의 공개 데이터를 기반으로 수집 및 가공된 정보입니다. 해당 영화 정보의 원본 저작권 및 권리는 각 원작자 및 원 제공처에 귀속됩니다.</li>
