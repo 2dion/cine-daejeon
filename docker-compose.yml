@@ -7,8 +7,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "${POSTGRES_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     # Apple Silicon(M1/M2/M3) 최적화를 위한 플랫폼 명시
@@ -23,6 +21,10 @@ services:
     environment:
       - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
       - VERCEL_DEPLOY_HOOK_URL=${VERCEL_DEPLOY_HOOK_URL}
+      - TMDB_API_KEY=${TMDB_API_KEY}
+      - KOBIS_API_KEY=${KOBIS_API_KEY}
+      - KMDB_API_KEY=${KMDB_API_KEY}
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY}
     depends_on:
       - db
 
