@@ -62,7 +62,8 @@ def get_movies(
         date = datetime.datetime.now().strftime("%Y%m%d")
         
     try:
-        base_date = datetime.datetime.strptime(date, "%Y%m%d")
+        kst = datetime.timezone(datetime.timedelta(hours=9))
+        base_date = datetime.datetime.strptime(date, "%Y%m%d").replace(tzinfo=kst)
         start_date = base_date + datetime.timedelta(hours=6)
         end_date = start_date + datetime.timedelta(days=1)
     except ValueError:
@@ -78,15 +79,15 @@ def get_movies(
                 m.director, m.actors, m.synopsis, m.is_indie, m.trailer_url, m.special_formats, m.release_date, m.rerelease_date,
                 json_agg(
                     json_build_object(
-                        'time', to_char(s.start_at, 'HH24:MI'),
+                        'time', to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'HH24:MI'),
                         'format', array_to_string(s.format_tags, ', '),
                         'theater', t.name,
                         'theater_id', t.id,
                         'theater_district', t.district,
-                        'booking_url', REPLACE(REPLACE(t.booking_url, '{date}', to_char(s.start_at, 'YYYYMMDD')), '{date_dash}', to_char(s.start_at, 'YYYY-MM-DD')),
+                        'booking_url', REPLACE(REPLACE(t.booking_url, '{date}', to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYYMMDD')), '{date_dash}', to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD')),
                         'format_tags', s.format_tags,
                         'is_dubbed', s.is_dubbed,
-                        'timestamp', to_char(s.start_at, 'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM')
+                        'timestamp', to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD"T"HH24:MI:SS"+09:00"')
                     ) ORDER BY s.start_at
                 ) as schedules
             FROM movies m
