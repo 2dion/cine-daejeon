@@ -232,12 +232,12 @@ def get_theater_schedules(theater_id: int, date: str = Query(None)):
         
         cur.execute("""
             SELECT 
-                to_char(s.start_at, 'HH24:MI') as time,
+                to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'HH24:MI') as time,
                 m.title,
                 s.format_tags,
                 s.is_dubbed,
-                REPLACE(REPLACE((SELECT booking_url FROM theaters WHERE id = s.theater_id), '{date}', to_char(s.start_at, 'YYYYMMDD')), '{date_dash}', to_char(s.start_at, 'YYYY-MM-DD')) as booking_url,
-                to_char(s.start_at, 'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') as timestamp
+                REPLACE(REPLACE((SELECT booking_url FROM theaters WHERE id = s.theater_id), '{date}', to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYYMMDD')), '{date_dash}', to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD')) as booking_url,
+                to_char(s.start_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD"T"HH24:MI:SS') as timestamp
             FROM schedules s
             JOIN movies m ON s.movie_id = m.id
             WHERE s.theater_id = %s
