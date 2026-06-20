@@ -773,7 +773,7 @@ const SiteFooter = ({ onOpenNotice }) => (
       <a href="mailto:2dion.off@gmail.com" className="btn-link">이메일 문의</a>
     </div>
     <div className="footer-copyright">
-      &copy; {new Date().getFullYear()} 대전 시네마 로그. All rights reserved.
+      &copy; {new Date().getFullYear()} 시네 대전. All rights reserved.
     </div>
   </footer>
 );
