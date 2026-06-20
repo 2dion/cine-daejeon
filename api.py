@@ -203,7 +203,7 @@ def get_all_movies():
             movie = {
                 "id": row['id'],
                 "title": row['title'],
-                "poster": f"https://api.2dion.com{row['poster']}" if row['poster'] and row['poster'].startswith('/') else row['poster'],
+                "poster": row['poster'],
                 "duration": f"{row['runtime']}분" if row['runtime'] else "정보 없음",
                 "rating": row['rating'] or "ALL",
                 "genres": [g.strip() for g in row['genre'].split(",")] if row['genre'] else [],
