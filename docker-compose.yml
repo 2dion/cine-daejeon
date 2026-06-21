@@ -32,6 +32,24 @@ services:
     depends_on:
       - db
 
+  crawler:
+    build: .
+    container_name: cinema_crawler_job
+    restart: always
+    command: ["python", "scheduler.py"]
+    volumes:
+      - poster_data:/app/static/posters
+    environment:
+      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
+      - VERCEL_DEPLOY_HOOK_URL=${VERCEL_DEPLOY_HOOK_URL}
+      - TMDB_API_KEY=${TMDB_API_KEY}
+      - KOBIS_API_KEY=${KOBIS_API_KEY}
+      - KMDB_API_KEY=${KMDB_API_KEY}
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY}
+      - TZ=Asia/Seoul
+    depends_on:
+      - db
+
   pgweb:
     image: sosedoff/pgweb
     container_name: cinema_pgweb
