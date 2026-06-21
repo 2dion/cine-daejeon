@@ -12,6 +12,14 @@ load_dotenv()
 
 app = FastAPI(title="Cinema Logger API")
 
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
 os.makedirs("static/posters", exist_ok=True)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
@@ -75,7 +83,9 @@ def shutdown():
         db_pool.closeall()
 
 @app.get("/api/movies")
+@limiter.limit("60/minute")
 def get_movies(
+    request: Request,
     date: str = Query(None, description="YYYYMMDD format"),
     is_indie: bool = Query(None),
     special_format: bool = Query(None)
@@ -171,7 +181,8 @@ def get_movies(
 
 
 @app.get("/api/movies/all")
-def get_all_movies():
+@limiter.limit("30/minute")
+def get_all_movies(request: Request):
     conn = db_pool.getconn()
     try:
         cur = conn.cursor(cursor_factory=RealDictCursor)
@@ -227,7 +238,8 @@ def get_all_movies():
 
 
 @app.get("/api/theaters")
-def get_theaters():
+@limiter.limit("60/minute")
+def get_theaters(request: Request):
     conn = db_pool.getconn()
     try:
         cur = conn.cursor(cursor_factory=RealDictCursor)
@@ -240,7 +252,8 @@ def get_theaters():
 
 
 @app.get("/api/theaters/{theater_id}/schedules")
-def get_theater_schedules(theater_id: int, date: str = Query(None)):
+@limiter.limit("60/minute")
+def get_theater_schedules(request: Request, theater_id: int, date: str = Query(None)):
     if not date:
         date = datetime.datetime.now().strftime("%Y%m%d")
         
@@ -278,7 +291,8 @@ def get_theater_schedules(theater_id: int, date: str = Query(None)):
     return rows
 
 @app.get("/api/movies/{movie_id}/schedules")
-def get_movie_schedules(movie_id: str, date: str = Query(None)):
+@limiter.limit("60/minute")
+def get_movie_schedules(request: Request, movie_id: str, date: str = Query(None)):
     if not date:
         date = datetime.datetime.now().strftime("%Y%m%d")
         
