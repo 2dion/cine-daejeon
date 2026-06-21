@@ -14,6 +14,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 소스코드 복사
 COPY . .
 
+# 권한 설정 및 비루트(non-root) 사용자 추가
+RUN useradd -m appuser && chown -R appuser:appuser /app
+USER appuser
+
 # 포트 개방
 EXPOSE 8000
 

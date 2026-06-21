@@ -18,7 +18,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 # [보안 권고] 실제 Vercel 배포 도메인이 확정되면 ["https://cinema.vercel.app"] 등으로 제한하는 것이 안전합니다.
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://cine-daejeon.*\.vercel\.app", # 프로덕션 및 Vercel Preview 도메인 모두 허용
+    allow_origin_regex=r"^https://cine-daejeon(?:-[a-zA-Z0-9-]+-2-dion)?\.vercel\.app$", # 프로덕션 및 2-dion 팀의 Vercel Preview 도메인만 허용
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -35,10 +35,10 @@ async def verify_origin(request: Request, call_next):
         origin = request.headers.get("origin", "")
         referer = request.headers.get("referer", "")
         
-        # 허용할 도메인 패턴 (Vercel 메인 및 프리뷰, 로컬 환경)
-        allowed_pattern = r"(https://cine-daejeon.*\.vercel\.app)|(http://localhost:\d+)|(http://127\.0\.0\.1:\d+)"
+        # 허용할 도메인 패턴 (Vercel 메인 및 2-dion 팀 프리뷰, 로컬 환경)
+        allowed_pattern = r"^(https://cine-daejeon(?:-[a-zA-Z0-9-]+-2-dion)?\.vercel\.app|http://localhost:\d+|http://127\.0\.0\.1:\d+)(/.*)?$"
         
-        is_allowed = re.search(allowed_pattern, origin) or re.search(allowed_pattern, referer)
+        is_allowed = re.match(allowed_pattern, origin) or re.match(allowed_pattern, referer)
         
         if not is_allowed:
             return JSONResponse(
