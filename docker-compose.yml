@@ -50,16 +50,7 @@ services:
     depends_on:
       - db
 
-  pgweb:
-    image: sosedoff/pgweb
-    container_name: cinema_pgweb
-    restart: always
-    ports:
-      - "127.0.0.1:8081:8081" # 누구나 DB를 볼 수 있는 치명적 보안 홀 방지 (로컬만 허용)
-    environment:
-      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
-    depends_on:
-      - db
+
 
 volumes:
   postgres_data:

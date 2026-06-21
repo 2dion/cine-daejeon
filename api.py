@@ -43,8 +43,8 @@ async def verify_origin(request: Request, call_next):
         origin = request.headers.get("origin", "")
         referer = request.headers.get("referer", "")
         
-        # 허용할 도메인 패턴 (Vercel 메인 및 2-dion 팀 프리뷰, 로컬 환경)
-        allowed_pattern = r"^(https://cine-daejeon(?:-[a-zA-Z0-9-]+-2-dion)?\.vercel\.app|http://localhost:\d+|http://127\.0\.0\.1:\d+)(/.*)?$"
+        # 허용할 도메인 패턴 (Vercel 메인 및 2-dion 팀 프리뷰)
+        allowed_pattern = r"^https://cine-daejeon(?:-[a-zA-Z0-9-]+-2-dion)?\.vercel\.app(/.*)?$"
         
         is_allowed = re.match(allowed_pattern, origin) or re.match(allowed_pattern, referer)
         
