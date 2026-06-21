@@ -9,7 +9,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       TZ: Asia/Seoul
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432" # 외부 접속 원천 차단 (Docker는 UFW를 무시하므로 필수)
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -55,7 +55,7 @@ services:
     container_name: cinema_pgweb
     restart: always
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081" # 누구나 DB를 볼 수 있는 치명적 보안 홀 방지 (로컬만 허용)
     environment:
       - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
     depends_on:
