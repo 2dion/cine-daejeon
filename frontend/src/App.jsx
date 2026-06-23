@@ -345,7 +345,7 @@ const ScheduleView = ({ movies, filterDistrict, setFilterDistrict, baseTime, onO
 
       <div className="schedule-list">
         {filteredMovies.length > 0 ? filteredMovies.map((m, idx) => (
-          <div key={idx} className="movie-card" style={{ animationDelay: `${idx * 0.05}s` }}>
+          <div key={m.title} className="movie-card" style={{ animationDelay: `${idx * 0.05}s` }}>
             <div className="poster-wrapper" onClick={() => onOpenModal(m)}>
               {m.poster ? (
                 <>
@@ -610,7 +610,7 @@ const MoviesView = ({ movies, onOpenModal, movieFilter, setMovieFilter }) => {
       </div>
       <div className="movies-grid">
         {filteredMovies.length > 0 ? filteredMovies.map((m, idx) => (
-          <div key={idx} className="movie-poster-item" style={{ animationDelay: `${idx * 0.05}s` }} onClick={() => onOpenModal(m)}>
+          <div key={m.title} className="movie-poster-item" style={{ animationDelay: `${idx * 0.05}s` }} onClick={() => onOpenModal(m)}>
             {m.poster ? (
               <>
                 <img 
