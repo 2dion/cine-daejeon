@@ -24,3 +24,8 @@ archive/
 # Posters (Local Test Data)
 static/posters/*
 !static/posters/.gitkeep
+
+# Backups and temporary files
+*.bak
+frontend/src/App_new.jsx
+
