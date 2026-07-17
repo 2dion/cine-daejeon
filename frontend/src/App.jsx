@@ -781,6 +781,15 @@ const NoticeModal = ({ onClose }) => {
                 <li><strong>위치 정보 수집 방침:</strong> '내 위치' 기능 사용 시, 사용자의 현재 위치는 주변 영화관과의 거리 계산을 위해서만 기기 내에서 일시적으로 사용됩니다. <strong>사용자의 위치 정보는 서버에 저장되거나 외부로 절대 전송/공유되지 않습니다.</strong></li>
               </ul>
             </section>
+            
+            <section className="notice-section">
+              <h3>3. 개인정보 및 접속 로그 정책</h3>
+              <ul className="notice-list">
+                <li><strong>직접적 개인정보 미저장:</strong> 본 서비스는 회원가입 과정이 없으며, 사용자의 이름, 연락처, 이메일 등 개인을 식별할 수 있는 어떠한 직접적인 개인정보도 수집하거나 데이터베이스에 저장하지 않습니다.</li>
+                <li><strong>서버 접근 로그:</strong> 안정적인 서비스 운영, 비정상적인 접근 차단 및 보안 점검을 위하여 웹 서버 접속 시 사용자의 IP 주소가 포함된 접근 로그가 기록될 수 있습니다. 해당 로그는 영구적으로 보존되지 않으며, 서버 관리 정책에 따라 주기적으로 자동 삭제됩니다.</li>
+                <li><strong>Vercel Analytics 수집:</strong> 서비스 이용 통계 분석 및 품질 개선을 위하여 Vercel Analytics를 사용하고 있으며, 이 과정에서 사용자의 접속 경로, 기기 유형, 국가 등의 비식별 정보가 수집될 수 있습니다.</li>
+              </ul>
+            </section>
           </div>
         </VerticalScrollWrapper>
       </div>
