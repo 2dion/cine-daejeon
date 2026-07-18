@@ -24,7 +24,6 @@
 
 ### Infrastructure
 - **Container**: Docker, Docker Compose
-- **Database GUI**: Pgweb (보안을 위해 127.0.0.1 로컬 접속만 허용)
 
 ## ⚙️ 환경 변수 설정
 프로젝트 루트 디렉토리에 `.env` 파일을 생성하고 다음 환경 변수를 설정해야 합니다.
