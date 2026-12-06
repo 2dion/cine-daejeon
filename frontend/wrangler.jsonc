@@ -1,0 +1,18 @@
+{
+  // Cloudflare Workers 배포 설정 (정적 파일만 올리는 프론트엔드)
+  // 대시보드의 Worker 이름과 반드시 같아야 함
+  "name": "cine-daejeon",
+  "compatibility_date": "2026-12-06",
+
+  // vite build 결과물(dist/)만 업로드한다.
+  // 없는 경로는 index.html로 보낸다 (vercel.json의 "/(.*)" → "/index.html" 규칙과 같은 역할).
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+
+  // 사이트 주소 cine-daejeon.2dion.com 은 대시보드(Settings > Domains & Routes)에서 맞춤 도메인으로 연결한다.
+  // *.workers.dev 주소와 버전별 미리보기 주소는 쓰지 않는다. (API가 허용하지 않는 주소라 데이터가 나오지 않음)
+  "workers_dev": false,
+  "preview_urls": false
+}
