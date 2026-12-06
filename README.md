@@ -43,7 +43,7 @@ YOUTUBE_API_KEY=your_youtube_api_key
 
 본 서비스는 프론트엔드와 백엔드가 분리된(Decoupled) 구조로 운영되며, 서비스 환경에 맞게 다음과 같이 배포됩니다.
 
-- **Frontend (Cloudflare Workers)**: React + Vite 기반의 정적 웹사이트는 Cloudflare Workers(정적 자산)에 배포되어 `https://cine-daejeon.2dion.com`으로 제공됩니다. 설정은 `frontend/wrangler.jsonc`에 있으며, `main` 브랜치에 push하면 Workers Builds가 `frontend/`를 빌드(`npm run build`)하고 배포(`npx wrangler deploy`)합니다.
+- **Frontend (Cloudflare Workers)**: React + Vite 기반의 정적 웹사이트는 Cloudflare Workers(정적 자산)에 배포되어 `https://cine-daejeon.2dion.com`으로 제공됩니다. 설정은 `frontend/wrangler.jsonc`에 있고, 포스터 이미지처럼 상대경로(`/static/*`, `/api/*`)로 오는 요청은 `frontend/worker/index.js`가 백엔드로 넘겨 줍니다. `main` 브랜치에 push하면 Workers Builds가 `frontend/`를 빌드(`npm run build`)하고 배포(`npx wrangler deploy`)합니다.
 - **Backend & Database (Linux Server)**: FastAPI 기반의 백엔드 시스템, 자동 크롤러, 그리고 PostgreSQL 데이터베이스는 외부 리눅스 서버에서 Docker Compose를 통해 실행됩니다. API는 Cloudflare Tunnel을 통해 `https://api.2dion.com`으로 공개되며, 서버에 외부로 열린 포트는 없습니다.
 
 **💡 운영 및 데이터 동기화 흐름**

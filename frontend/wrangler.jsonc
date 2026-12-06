@@ -1,14 +1,25 @@
 {
-  // Cloudflare Workers 배포 설정 (정적 파일만 올리는 프론트엔드)
+  // Cloudflare Workers 배포 설정 (정적 프론트엔드 + 백엔드로 넘기는 작은 Worker)
   // 대시보드의 Worker 이름과 반드시 같아야 함
   "name": "cine-daejeon",
   "compatibility_date": "2026-12-06",
 
-  // vite build 결과물(dist/)만 업로드한다.
-  // 없는 경로는 index.html로 보낸다 (vercel.json의 "/(.*)" → "/index.html" 규칙과 같은 역할).
+  // /api/*, /static/* 요청을 백엔드로 넘기는 스크립트 (vercel.json의 rewrite 규칙과 같은 역할)
+  "main": "worker/index.js",
+
+  // vite build 결과물(dist/)을 업로드한다.
+  // - 없는 경로는 index.html로 보낸다 (vercel.json의 "/(.*)" → "/index.html" 규칙과 같은 역할).
+  // - /api/*, /static/* 만 Worker 스크립트를 먼저 거치고, 나머지는 정적 파일로 바로 응답한다.
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/static/*"]
+  },
+
+  // 백엔드(API 서버) 주소
+  "vars": {
+    "API_ORIGIN": "https://api.2dion.com"
   },
 
   // 사이트 주소 cine-daejeon.2dion.com 은 대시보드(Settings > Domains & Routes)에서 맞춤 도메인으로 연결한다.
