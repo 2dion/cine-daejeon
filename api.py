@@ -23,10 +23,14 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 os.makedirs("static/posters", exist_ok=True)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# [보안 권고] 실제 Vercel 배포 도메인이 확정되면 ["https://cinema.vercel.app"] 등으로 제한하는 것이 안전합니다.
+# 이 API를 호출할 수 있는 공식 웹사이트 주소
+# - https://cine-daejeon.2dion.com (Cloudflare Workers 프로덕션)
+# - https://cine-daejeon.vercel.app 및 2-dion 팀의 Vercel Preview 도메인
+ALLOWED_SITE_ORIGIN = r"https://(?:cine-daejeon\.2dion\.com|cine-daejeon(?:-[a-zA-Z0-9-]+-2-dion)?\.vercel\.app)"
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"^https://cine-daejeon(?:-[a-zA-Z0-9-]+-2-dion)?\.vercel\.app$", # 프로덕션 및 2-dion 팀의 Vercel Preview 도메인만 허용
+    allow_origin_regex=rf"^{ALLOWED_SITE_ORIGIN}$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -43,8 +47,8 @@ async def verify_origin(request: Request, call_next):
         origin = request.headers.get("origin", "")
         referer = request.headers.get("referer", "")
         
-        # 허용할 도메인 패턴 (Vercel 메인 및 2-dion 팀 프리뷰)
-        allowed_pattern = r"^https://cine-daejeon(?:-[a-zA-Z0-9-]+-2-dion)?\.vercel\.app(/.*)?$"
+        # 허용할 도메인 패턴 (위 ALLOWED_SITE_ORIGIN 과 같은 목록)
+        allowed_pattern = rf"^{ALLOWED_SITE_ORIGIN}(/.*)?$"
         
         is_allowed = re.match(allowed_pattern, origin) or re.match(allowed_pattern, referer)
         

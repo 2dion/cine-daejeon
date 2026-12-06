@@ -37,21 +37,22 @@ TMDB_API_KEY=your_tmdb_api_key
 KOBIS_API_KEY=your_kobis_api_key
 KMDB_API_KEY=your_kmdb_api_key
 YOUTUBE_API_KEY=your_youtube_api_key
-
-VERCEL_DEPLOY_HOOK_URL=your_vercel_deploy_hook_url
 ```
 
 ## 🚀 시스템 아키텍처 및 배포 환경
 
 본 서비스는 프론트엔드와 백엔드가 분리된(Decoupled) 구조로 운영되며, 서비스 환경에 맞게 다음과 같이 배포됩니다.
 
-- **Frontend (Vercel)**: React + Vite 기반의 정적 웹사이트는 Vercel에 배포되어 사용자에게 글로벌 CDN을 통해 빠르게 제공됩니다.
-- **Backend & Database (Linux Server)**: FastAPI 기반의 백엔드 시스템, 자동 크롤러, 그리고 PostgreSQL 데이터베이스는 외부 리눅스 서버에서 Docker Compose를 통해 실행됩니다.
+- **Frontend (Cloudflare Workers)**: React + Vite 기반의 정적 웹사이트는 Cloudflare Workers(정적 자산)에 배포되어 `https://cine-daejeon.2dion.com`으로 제공됩니다. 설정은 `frontend/wrangler.jsonc`에 있으며, `main` 브랜치에 push하면 Workers Builds가 `frontend/`를 빌드(`npm run build`)하고 배포(`npx wrangler deploy`)합니다.
+- **Backend & Database (Linux Server)**: FastAPI 기반의 백엔드 시스템, 자동 크롤러, 그리고 PostgreSQL 데이터베이스는 외부 리눅스 서버에서 Docker Compose를 통해 실행됩니다. API는 Cloudflare Tunnel을 통해 `https://api.2dion.com`으로 공개되며, 서버에 외부로 열린 포트는 없습니다.
 
 **💡 운영 및 데이터 동기화 흐름**
 1. 리눅스 서버의 백그라운드 크롤러가 매일 정해진 시간에 KOBIS 데이터를 수집해 DB를 최신화합니다.
-2. 크롤링 작업이 성공적으로 완료되면 백엔드에서 Vercel Deploy Hook URL을 호출합니다.
-3. Vercel은 새 빌드를 트리거하고 프론트엔드 캐시를 갱신하여 최신 상영 정보가 사용자에게 노출됩니다.
+2. 프론트엔드는 정적 파일이므로 다시 빌드할 필요가 없습니다. 브라우저가 API(`api.2dion.com`)를 직접 호출해 최신 데이터를 가져옵니다.
+3. API 응답은 `Cache-Control`(s-maxage=600)에 따라 캐시되므로, 크롤링 후 최대 10분 안에 새 상영 정보가 노출됩니다.
+
+**🔒 API 접근 제한**
+API는 공식 웹사이트(`cine-daejeon.2dion.com`, 기존 `cine-daejeon.vercel.app`)에서 온 요청만 허용합니다. 사이트 주소를 바꾸면 `api.py`의 `ALLOWED_SITE_ORIGIN`도 함께 수정해야 합니다.
 
 ## 📂 프로젝트 구조
 

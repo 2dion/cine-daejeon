@@ -38,16 +38,9 @@ def main():
     print("\n[추가] 자동차극장 공식 홈페이지 맞춤형 스케줄 덮어쓰기 실행...")
     override_schedules()
 
-    # 크롤링 완료 후 Vercel 캐시 비우기 (Deploy Hook 호출)
-    vercel_hook_url = os.getenv("VERCEL_DEPLOY_HOOK_URL")
-    if vercel_hook_url:
-        print("\n[알림] Vercel Deploy Hook을 호출하여 캐시를 갱신합니다.")
-        import requests
-        try:
-            res = requests.post(vercel_hook_url)
-            print(f"Vercel Hook 응답: {res.status_code}")
-        except Exception as e:
-            print(f"Vercel Hook 호출 실패: {e}")
+    # 크롤링 후 별도의 캐시 갱신 호출은 하지 않는다.
+    # 프론트엔드는 정적 파일이라 다시 빌드할 필요가 없고,
+    # API 응답은 Cache-Control(s-maxage=600)에 따라 10분 안에 새 데이터로 바뀐다.
 
 if __name__ == "__main__":
     main()
